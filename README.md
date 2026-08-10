@@ -1,148 +1,159 @@
-[![Python 3.x](https://img.shields.io/badge/python-%3E3.5-yellow.svg)](https://www.python.org/) 
-[![Twitter](https://img.shields.io/badge/twitter-@neeraj_sonaniya-blue.svg)](https://twitter.com/neeraj_sonaniya)
+# SubDomainizer — retained fork
 
-## Buy Me A [Coffee](https://www.buymeacoffee.com/neerajson)
+[![Python](https://img.shields.io/badge/Python-legacy%203.x-3776AB?logo=python&logoColor=white)](#compatibility)
+[![Upstream](https://img.shields.io/badge/upstream-nsonaniya2010%2FSubDomainizer-555555)](https://github.com/nsonaniya2010/SubDomainizer)
 
-## SubDomainizer
+> **Provenance:** this repository is an upstream-derived fork/snapshot of [nsonaniya2010/SubDomainizer](https://github.com/nsonaniya2010/SubDomainizer), originally authored by Neeraj Sonaniya. It is retained for historical use and local experimentation and is **not presented as original badBANANA research**.
 
-SubDomainizer is a tool designed to find hidden subdomains and secrets present is either webpage, Github, and external javascripts present in the given URL.
-This tool also finds S3 buckets, cloudfront URL's and more from those JS files which could be interesting like S3 bucket is open to read/write, or subdomain takeover and similar case for cloudfront.
-It also scans inside given folder which contains your files.
+SubDomainizer extracts subdomains, cloud-storage endpoints, and candidate secrets from webpages, linked JavaScript, GitHub content, or local folders. The original project combines pattern matching and entropy-oriented heuristics to surface material worth manual review.
 
-## Cloud Storage Services Supported:
-SubDomainizer can find URL's for following cloud storage services:
-```
-1. Amazon AWS services (cloudfront and S3 buckets)
-2. Digitalocean spaces 
-3. Microsoft Azure 
-4. Google Cloud Services 
-5. Dreamhost 
-6. RackCDN. 
-```
-## Secret Key's Searching: (beta)
-SubDomainizer will also find secrets present in content of the page and javascripts files.
-Those secret finding depends on some specific keywords and *Shannon Entropy* formula.
-It might be possible that some secrets which searched by tool will be false positive.
-This secret key searching is in beta and later version might have increased accuracy for search results.
+The original screenshots are intentionally preserved below.
 
-## Screenshots:
+---
+
+## Original project screenshots
 
 ![SubDomainizer](https://i.imgur.com/x3XSamk.png)
 
 ![Sub2.0](https://i.imgur.com/TvVKabs.png)
 
-## Installation Steps
+---
 
-1. Clone SubDomainzer from git:
-```
-git clone https://github.com/nsonaniya2010/SubDomainizer.git
-```
-2. Change the directory:
-```
+## What it can surface
+
+- subdomains found in pages and JavaScript
+- Amazon S3 and CloudFront endpoints
+- DigitalOcean Spaces
+- Microsoft Azure storage references
+- Google Cloud storage references
+- DreamHost and RackCDN references
+- candidate secrets based on keyword/entropy heuristics
+- Subject Alternative Names from discovered hosts
+- findings from local file/folder scans
+- optional GitHub-backed searching when supplied a token
+
+Candidate-secret output is heuristic and can contain false positives. Treat it as triage, not proof that a credential is valid or exposed.
+
+---
+
+## Compatibility
+
+This fork retains an older dependency set, including historical versions of `requests`, `beautifulsoup4`, `tldextract`, and related packages. For reproducible legacy use, install it in an isolated virtual environment rather than into a system Python environment.
+
+This repository should not be interpreted as a claim that every dependency remains appropriate for new production tooling in 2026. The canonical upstream project should be checked before adopting the tool for new work.
+
+---
+
+## Quick install
+
+Clone **this fork**:
+
+```bash
+git clone https://github.com/GnomeMan4201/SubDomainizer.git
 cd SubDomainizer
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
-3. Install the requirements:
+Fast smoke check:
 
+```bash
+python SubDomainizer.py -h
 ```
-pip3 install -r requirements.txt
-```
-4. Enjoy the Tool.
 
-## Update to latest version:
+That verifies the CLI can import and start in the current environment. It does not test live targets, GitHub authentication, cloud-provider behavior, or secret-detection accuracy.
 
-Use following command to update to latest version:
-
-```
-git pull
-```
+---
 
 ## Usage
 
-Short Form    | Long Form     | Description
-------------- | ------------- |-------------
--u            | --url         | URL in which you want to find (sub)domains.
--l            | --listfile    | File which contain list of URL's needs to be scanned.
--o            | --output      | Output file name in which you need to save the results.
--c            | --cookie      | Cookies which needs to be sent with request.
--h            | --help        | show the help message and exit.
--cop          | --cloudop     | Give file name in which you need to store cloud services results.
--d            | --domains     | Give TLD (eg. for www.example.com you have to give example.com) to find subdomain for given TLD seperated by comma (no spaces b/w comma).
--g            | --gitscan     | Needed if you want to get things via Github too.
--gt           | --gittoken    | Github API token is needed, if want to scan (also needed -g also).
--gop	      | --gitsecretop | Saving secrets to a file found in github.
--k            | --nossl       | Use this to bypass the verification of SSL certificate.
--f            | --folder      | Root folder which contains files/folder.
--san          | --subject_alt_name    |  Find Subject Alternative Names for all found subdomains, Options: 'all', 'same'.
+| Short | Long | Description |
+|---|---|---|
+| `-u` | `--url` | URL to inspect for domains/subdomains and related findings |
+| `-l` | `--listfile` | File containing URLs to scan |
+| `-o` | `--output` | Save primary results to a file |
+| `-c` | `--cookie` | Send supplied cookies with requests |
+| `-cop` | `--cloudop` | Save cloud-service findings to a file |
+| `-d` | `--domains` | Restrict discovery to supplied base domains/TLD scope |
+| `-g` | `--gitscan` | Enable GitHub searching |
+| `-gt` | `--gittoken` | GitHub API token used with GitHub search |
+| `-gop` | `--gitsecretop` | Save GitHub candidate-secret findings |
+| `-k` | `--nossl` | Disable TLS certificate verification |
+| `-f` | `--folder` | Scan a local folder tree |
+| `-san` | `--subject_alt_name` | Find Subject Alternative Names (`all` or `same`) |
+| `-h` | `--help` | Show CLI help |
 
-## SAN options description:
-* all - This option will find all domains and subdomains.
-* same - This will only find subdomains for specific subdomains.
+### Examples
 
-## Examples
-
-* To list help about the tool:
-```
-python3 SubDomainizer.py -h
-```
-* To find subdomains, s3 buckets, and cloudfront URL's for given single URL:
-```
-python3 SubDomainizer.py -u http://www.example.com
-```
-* To find subdomains from given list of URL (file given):
-```
-python3 SubDomainizer.py -l list.txt
+```bash
+python SubDomainizer.py -u https://www.example.com
+python SubDomainizer.py -l list.txt
+python SubDomainizer.py -u https://www.example.com -o output.txt
+python SubDomainizer.py -f ./collected-js -d example.com
 ```
 
-* To save the results in (output.txt) file:
-```
-python3 SubDomainizer.py -u https://www.example.com -o output.txt
-```
-* To give cookies:
-```
-python3 SubDomainizer.py -u https://www.example.com -c "test=1; test=2"
-```
-* To scan via github:
-```
-python3 SubDomainizer.py -u https://www.example.com -o output.txt -gt <github_token> -g 
-```
-* No SSL Certificate Verification:
-```
-python3 SubDomainizer.py -u https://www.example.com -o output.txt -gt <github_token> -g  -k
-```
-* Folder Scanning:
-```
-python3 SubDomainizer.py -f /path/to/root/folder/having/files/and/folders/  -d example.com  -gt <github_token> -g  -k
-```
-* Subject Alternative Names:
-```
-python3 SubDomainizer.py -u https://www.example -san all
-```
-* Saving secrets to a file scan found in github:
-```
-python3 SubDomainizer.py -u https://www.example.com -o output.txt -gt <github_token> -g -gop filename_to_save
+GitHub-backed scanning requires a token:
+
+```bash
+python SubDomainizer.py \
+  -u https://www.example.com \
+  -o output.txt \
+  -gt "$GITHUB_TOKEN" \
+  -g
 ```
 
+Keep tokens out of committed files and shell transcripts that will be shared.
 
-## Difference in results (with cookies and without cookies on facebook.com):
+---
 
-Results before using facebook cookies in SubDomainizer:
+## Subject Alternative Name modes
+
+- `all` — include all discovered domains/subdomains from SAN data
+- `same` — limit SAN findings to the relevant domain scope
+
+---
+
+## Original cookie-comparison screenshots
+
+These upstream screenshots are retained because they demonstrate the original project's authenticated-vs-unauthenticated behavior.
+
+**Without cookies:**
 
 ![BeforeCookies](https://i.imgur.com/v7igAId.png)
 
-Results after using facebook cookies in SubDomainizer:
+**With cookies:**
 
 ![AfterCookies](https://i.imgur.com/QKY09mx.png)
 
+---
 
-## Changes:
-In the latest version (2.0) following important features are added:
-1. Find Subject Alternative Names for the found subdomains.
-2. Added where the secrets were found.
+## Verification model
 
-## License
-This tools is licensed under the MIT license. take a look at the [LICENSE](https://github.com/nsonaniya2010/SubDomainizer/blob/master/LICENSE) for information about it.
+For this retained fork, the minimum reproducibility bar is intentionally modest:
 
-## Want to Help?
-Want to help if you like features and tools? or Liked this tool?
-[Help Here](https://paypal.me/BugsByNeeraj)
+```bash
+python -m py_compile SubDomainizer.py
+python SubDomainizer.py -h
+```
+
+A green smoke check means the current checkout imports/compiles and exposes its CLI under the tested Python environment. It does **not** establish accuracy against live websites, cloud services, GitHub search, or secret-detection results.
+
+---
+
+## Upstream attribution
+
+Original project and canonical documentation:
+
+- [nsonaniya2010/SubDomainizer](https://github.com/nsonaniya2010/SubDomainizer)
+- original author: Neeraj Sonaniya / `@neeraj_sonaniya`
+- original license: MIT; see [LICENSE](LICENSE)
+
+Donation and social links in older revisions belong to the upstream author. This fork does not republish them as though they belonged to GnomeMan4201.
+
+---
+
+## Scope
+
+Use against content, repositories, and systems you are authorized to inspect. Results are discovery signals requiring verification; a matched string is not automatically a live credential, exploitable bucket, or takeover condition.
