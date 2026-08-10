@@ -1,0 +1,27 @@
+name: Legacy smoke
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+      - name: Install legacy dependencies
+        run: |
+          python -m pip install --upgrade 'pip<25'
+          pip install -r requirements.txt
+      - name: Compile CLI
+        run: python -m py_compile SubDomainizer.py
+      - name: Verify help path
+        run: python SubDomainizer.py -h
